@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practicante.io · Agente Legal con IA para Abogados en México</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0a0f1a;
+  --parchment: #f5f0e8;
+  --gold: #c9a84c;
+  --gold-light: #e8d9a0;
+  --gold-dark: #8a6d2b;
+  --burgundy: #6b1d2a;
+  --burgundy-light: #8c2d3e;
+  --cream: #faf7f0;
+  --sage: #2d4a3e;
+  --slate: #3a3f4b;
+  --mist: #e8e4dc;
+  --ghost: rgba(201, 168, 76, 0.08);
+  --shadow-soft: 0 4px 24px rgba(10, 15, 26, 0.06);
+  --shadow-md: 0 8px 40px rgba(10, 15, 26, 0.1);
+  --shadow-lg: 0 20px 60px rgba(10, 15, 26, 0.14);
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  padding: 20px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 100;
+  background: rgba(250, 247, 240, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+  transition: all 0.3s ease;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  color: white;
+  box-shadow: 0 2px 8px rgba(201, 168, 76, 0.3);
+}
+
+.nav-links { display: flex; gap: 32px; align-items: center; }
+
+.nav-links a {
+  color: var(--slate);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--gold-dark); }
+
+.nav-cta {
+  background: var(--ink) !important;
+  color: var(--parchment) !important;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600 !important;
+  transition: all 0.2s !important;
+}
+
+.nav-cta:hover { background: var(--burgundy) !important; transform: translateY(-1px); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 48px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -20%; right: -10%;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(201, 168, 76, 0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: float 12s ease-in-out infinite;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -10%; left: -5%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(107, 29, 42, 0.06) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: float 15s ease-in-out infinite reverse;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -40px) scale(1.05); }
+}
+
+.hero-content {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ghost);
+  border: 1px solid rgba(201, 168, 76, 0.2);
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold-dark);
+  margin-bottom: 28px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: fadeUp 0.8s ease both;
+}
+
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.5); }
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  font-weight: 900;
+  line-height: 1.08;
+  color: var(--ink);
+  margin-bottom: 24px;
+  letter-spacing: -1.5px;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--burgundy);
+  position: relative;
+}
+
+.hero h1 em::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  border-radius: 2px;
+}
+
+.hero-desc {
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: var(--slate);
+  font-weight: 400;
+  margin-bottom: 40px;
+  max-width: 520px;
+  animation: fadeUp 0.8s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex; gap: 16px;
+  animation: fadeUp 0.8s 0.3s ease both;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--ink) 0%, #1a2035 100%);
+  color: var(--parchment);
+  padding: 16px 36px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-light) 100%);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  padding: 16px 36px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 2px solid var(--mist);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.btn-secondary:hover {
+  border-color: var(--gold);
+  background: var(--ghost);
+}
+
+/* ─── CHAT PREVIEW ─── */
+.chat-preview {
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.06);
+  animation: fadeUp 0.8s 0.4s ease both;
+  position: relative;
+}
+
+.chat-header {
+  background: linear-gradient(135deg, var(--ink) 0%, #1a2035 100%);
+  padding: 16px 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.chat-header-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(201, 168, 76, 0.4);
+  animation: pulse 2.5s ease infinite;
+}
+
+.chat-header span {
+  color: var(--parchment);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.chat-header-tag {
+  margin-left: auto;
+  background: rgba(201, 168, 76, 0.15);
+  color: var(--gold-light);
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.chat-body {
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 16px;
+  min-height: 340px;
+  background: linear-gradient(180deg, #fafaf8 0%, white 100%);
+}
+
+.msg {
+  max-width: 85%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: msgIn 0.4s ease both;
+}
+
+.msg-user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--ink), #1a2035);
+  color: var(--parchment);
+  border-bottom-right-radius: 4px;
+}
+
+.msg-ai {
+  align-self: flex-start;
+  background: white;
+  color: var(--ink);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.msg-ai strong { color: var(--burgundy); }
+
+.msg-ai code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(201, 168, 76, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: var(--gold-dark);
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-input-bar {
+  display: flex; gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid rgba(0,0,0,0.05);
+  background: white;
+}
+
+.chat-input-bar input {
+  flex: 1;
+  border: 1.5px solid var(--mist);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  background: var(--cream);
+  transition: border-color 0.2s;
+}
+
+.chat-input-bar input:focus { border-color: var(--gold); }
+
+.chat-input-bar button {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(201, 168, 76, 0.3);
+}
+
+.chat-input-bar button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(201, 168, 76, 0.4);
+}
+
+/* ─── FEATURES ─── */
+.section {
+  padding: 100px 48px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 16px;
+}
+
+.section-label::before {
+  content: '';
+  width: 24px; height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+.section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.12;
+  margin-bottom: 20px;
+  color: var(--ink);
+}
+
+.section h2 em {
+  font-style: italic;
+  color: var(--burgundy);
+}
+
+.section-desc {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--slate);
+  max-width: 600px;
+  margin-bottom: 60px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feature-card {
+  background: white;
+  border: 1px solid rgba(0,0,0,0.05);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--burgundy));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(201, 168, 76, 0.2);
+}
+
+.feature-card:hover::before { opacity: 1; }
+
+.feature-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--ghost), rgba(201, 168, 76, 0.12));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+
+.feature-card p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--slate);
+}
+
+/* ─── LIVE AGENT SECTION ─── */
+.agent-section {
+  background: linear-gradient(135deg, var(--ink) 0%, #111827 50%, #1a1028 100%);
+  padding: 100px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.agent-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: 
+    radial-gradient(circle at 20% 30%, rgba(201, 168, 76, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(107, 29, 42, 0.06) 0%, transparent 50%);
+}
+
+.agent-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.agent-section .section-label { color: var(--gold-light); }
+.agent-section h2 { color: var(--parchment); }
+.agent-section h2 em { color: var(--gold); }
+.agent-section .section-desc { color: rgba(245, 240, 232, 0.6); }
+
+/* ─── LIVE CHAT ─── */
+.live-chat-container {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(201, 168, 76, 0.15);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.live-chat-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 14px;
+}
+
+.live-chat-avatar {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(201, 168, 76, 0.3);
+}
+
+.live-chat-info h4 {
+  color: var(--parchment);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.live-chat-info span {
+  color: rgba(245, 240, 232, 0.4);
+  font-size: 0.8rem;
+}
+
+.live-chat-status {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 6px;
+  color: #4ade80;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.live-chat-status::before {
+  content: '';
+  width: 7px; height: 7px;
+  background: #4ade80;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+  animation: pulse 2s ease infinite;
+}
+
+.live-chat-messages {
+  padding: 28px;
+  min-height: 400px;
+  max-height: 500px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.live-msg {
+  max-width: 80%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.live-msg-user {
+  align-self: flex-end;
+  background: rgba(201, 168, 76, 0.15);
+  color: var(--parchment);
+  border-bottom-right-radius: 4px;
+}
+
+.live-msg-ai {
+  align-self: flex-start;
+  background: rgba(255,255,255,0.06);
+  color: rgba(245, 240, 232, 0.85);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-bottom-left-radius: 4px;
+}
+
+.live-msg-ai strong { color: var(--gold-light); }
+
+.typing-indicator {
+  display: none;
+  align-self: flex-start;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.05);
+  gap: 5px;
+  align-items: center;
+}
+
+.typing-indicator.active { display: flex; }
+
+.typing-indicator.searching::after {
+  content: 'Buscando en fuentes oficiales...';
+  color: var(--gold-light);
+  font-size: 0.78rem;
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.typing-dot {
+  width: 7px; height: 7px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: typingBounce 1.4s ease infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+.live-chat-input {
+  display: flex; gap: 12px;
+  padding: 20px 28px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.live-chat-input input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: var(--parchment);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.live-chat-input input::placeholder { color: rgba(245, 240, 232, 0.3); }
+.live-chat-input input:focus { border-color: var(--gold); }
+
+.live-chat-input button {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  border: none;
+  border-radius: 12px;
+  padding: 14px 28px;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(201, 168, 76, 0.3);
+}
+
+.live-chat-input button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(201, 168, 76, 0.4);
+}
+
+.live-chat-input button:disabled {
+  opacity: 0.5; cursor: not-allowed; transform: none;
+}
+
+.suggested-queries {
+  padding: 0 28px 20px;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+
+.suggested-q {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(201, 168, 76, 0.15);
+  border-radius: 100px;
+  padding: 8px 16px;
+  color: var(--gold-light);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.suggested-q:hover {
+  background: rgba(201, 168, 76, 0.1);
+  border-color: var(--gold);
+}
+
+/* ─── USE CASES ─── */
+.use-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.use-case {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  border: 1px solid rgba(0,0,0,0.05);
+  display: flex; gap: 20px;
+  transition: all 0.3s;
+}
+
+.use-case:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.use-case-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: rgba(201, 168, 76, 0.2);
+  line-height: 1;
+  min-width: 50px;
+}
+
+.use-case h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.use-case p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--slate);
+}
+
+/* ─── CTA SECTION ─── */
+.cta-section {
+  padding: 100px 48px;
+  text-align: center;
+  position: relative;
+}
+
+.cta-box {
+  max-width: 800px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, var(--ink), #1a2035);
+  border-radius: 28px;
+  padding: 80px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-box::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -30%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(201, 168, 76, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.cta-box h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  color: var(--parchment);
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.cta-box p {
+  color: rgba(245, 240, 232, 0.6);
+  font-size: 1.1rem;
+  margin-bottom: 36px;
+  position: relative;
+  z-index: 2;
+}
+
+.cta-box .btn-primary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+
+.cta-box .btn-primary:hover {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+}
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 48px;
+  text-align: center;
+  border-top: 1px solid var(--mist);
+}
+
+footer p {
+  color: var(--slate);
+  font-size: 0.85rem;
+}
+
+footer a { color: var(--gold-dark); text-decoration: none; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: all 0.7s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* ─── TOOLS SECTION ─── */
+.tools-section{background:white;border-top:1px solid var(--mist);border-bottom:1px solid var(--mist);padding:100px 48px}
+.tools-inner{max-width:1300px;margin:0 auto}
+.tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:60px}
+.tool-card{background:var(--cream);border:1px solid var(--mist);border-radius:var(--radius-lg);padding:32px;display:flex;gap:20px;transition:all 0.3s}
+.tool-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:rgba(201,168,76,0.3)}
+.tool-card-icon{width:56px;height:56px;min-width:56px;background:linear-gradient(135deg,var(--ink),#1a2035);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:var(--shadow-soft)}
+.tool-card h4{font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:6px}
+.tool-card p{font-size:0.88rem;line-height:1.6;color:var(--slate)}
+.tool-badge{display:inline-block;margin-top:10px;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 10px;border-radius:100px;background:rgba(201,168,76,0.1);color:var(--gold-dark);border:1px solid rgba(201,168,76,0.2)}
+.tool-badge.new{background:rgba(107,29,42,0.08);color:var(--burgundy);border-color:rgba(107,29,42,0.15)}
+
+/* ─── MODE TOOLBAR ─── */
+.mode-toolbar{padding:12px 28px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.04)}
+.mode-btn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 14px;color:rgba(245,240,232,0.5);font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px}
+.mode-btn:hover{background:rgba(201,168,76,0.1);border-color:rgba(201,168,76,0.25);color:var(--gold-light)}
+.mode-btn.active{background:rgba(201,168,76,0.15);border-color:var(--gold);color:var(--gold-light)}
+
+/* ─── DOWNLOAD BTN ─── */
+.doc-download-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 16px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);border-radius:8px;color:var(--gold-light);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.doc-download-btn:hover{background:rgba(201,168,76,0.25)}
+
+/* ─── CALCULATORS ─── */
+.calc-section{padding:100px 48px;max-width:1300px;margin:0 auto}
+.calc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:32px;margin-top:60px}
+.calc-card{background:white;border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-lg);padding:36px;box-shadow:var(--shadow-soft)}
+.calc-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:6px}
+.calc-card .calc-sub{font-size:0.85rem;color:var(--slate);margin-bottom:24px}
+.calc-row{display:flex;gap:12px;margin-bottom:14px;align-items:center}
+.calc-row label{min-width:180px;font-size:0.88rem;font-weight:500;color:var(--slate)}
+.calc-row input,.calc-row select{flex:1;border:1.5px solid var(--mist);border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;background:var(--cream);transition:border-color 0.2s}
+.calc-row input:focus,.calc-row select:focus{border-color:var(--gold)}
+.calc-btn{background:linear-gradient(135deg,var(--ink),#1a2035);color:var(--parchment);border:none;border-radius:8px;padding:12px 24px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;margin-top:8px;transition:all 0.2s;width:100%}
+.calc-btn:hover{background:linear-gradient(135deg,var(--burgundy),var(--burgundy-light))}
+.calc-result{margin-top:16px;padding:16px;background:var(--ghost);border:1px solid rgba(201,168,76,0.2);border-radius:10px;font-size:0.9rem;line-height:1.6;display:none}
+.calc-result.visible{display:block}
+.calc-result strong{color:var(--burgundy)}
+
+.typing-indicator.generating::after{content:'Generando documento...';color:var(--gold-light);font-size:0.78rem;margin-left:8px;font-weight:500}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 960px) {
+  nav { padding: 16px 24px; }
+  .nav-links { gap: 16px; }
+  .hero { padding: 100px 24px 60px; }
+  .hero-content { grid-template-columns: 1fr; gap: 48px; }
+  .section { padding: 60px 24px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .use-cases-grid, .tools-grid, .calc-grid { grid-template-columns: 1fr; }
+  .agent-section { padding: 60px 24px; }
+  .cta-box { padding: 48px 28px; }
+}
+
+@media (max-width: 640px) {
+  .nav-links a:not(.nav-cta) { display: none; }
+  .hero h1 { font-size: 2.2rem; }
+  .hero-actions { flex-direction: column; }
+  .live-chat-messages { min-height: 300px; }
+  .calc-row { flex-direction: column; }
+  .calc-row label { min-width: unset; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-icon">⚖</div>
+    Practicante.io
+  </div>
+  <div class="nav-links">
+    <a href="#features">Capacidades</a>
+    <a href="#tools">Herramientas</a>
+    <a href="#agent">Probar Agente</a>
+    <a href="#calculators">Calculadoras</a>
+    <a href="#cta" class="nav-cta">Comenzar Gratis</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">Inteligencia Artificial Legal · México</div>
+      <h1>Tu agente de IA que domina la <em>legislación mexicana</em></h1>
+      <p class="hero-desc">Analiza leyes, jurisprudencia de la SCJN, genera documentos legales, calcula plazos fiscales y laborales. Todo desde fuentes oficiales del gobierno.</p>
+      <div class="hero-actions">
+        <a href="#agent" class="btn-primary">Probar Agente IA →</a>
+        <a href="#tools" class="btn-secondary">Ver Herramientas</a>
+      </div>
+    </div>
+    <div class="chat-preview">
+      <div class="chat-header">
+        <div class="chat-header-dot"></div>
+        <span>Practicante.io · Agente Legal</span>
+        <div class="chat-header-tag">IA Jurídica MX</div>
+      </div>
+      <div class="chat-body">
+        <div class="msg msg-user">Genera borrador de amparo indirecto contra crédito fiscal</div>
+        <div class="msg msg-ai">He generado el borrador con fundamento en los <strong>Arts. 107 y 108 de la Ley de Amparo</strong>. Incluye señalamiento de autoridad responsable (SAT), acto reclamado, conceptos de violación por falta de fundamentación (<strong>Art. 38 CFF</strong>) y solicitud de suspensión.<br><br><span style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;background:rgba(201,168,76,0.1);border-radius:6px;font-size:0.8rem;color:#8a6d2b;font-weight:600;">📄 Descargar borrador</span></div>
+        <div class="msg msg-user">¿Cuánto tiempo tengo para presentarlo?</div>
+        <div class="msg msg-ai">Para amparo indirecto contra crédito fiscal: <code>15 días hábiles</code> desde la notificación (<strong>Art. 17, Ley de Amparo</strong>). Primero agota el <strong>recurso de revocación</strong> (Art. 116 CFF) salvo excepciones al principio de definitividad.<br><br>🔗 <a href="https://sjf2.scjn.gob.mx" style="color:#c9a84c;font-size:0.82rem;">Verificar en Semanario Judicial</a></div>
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" placeholder="Escribe tu consulta legal..." disabled>
+        <button disabled>→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section fade-in" id="features">
+  <div class="section-label">Capacidades</div>
+  <h2>IA especializada en <em>derecho mexicano</em></h2>
+  <p class="section-desc">No es un chatbot genérico. Es un agente entrenado con conocimiento profundo del marco jurídico mexicano, listo para asistirte en tu práctica diaria.</p>
+  
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📜</div>
+      <h3>Legislación en Tiempo Real</h3>
+      <p>Busca en el DOF y portales oficiales para verificar reformas vigentes. No depende de datos estáticos — siempre actualizado.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚖</div>
+      <h3>Jurisprudencia SCJN</h3>
+      <p>Busca tesis en el Semanario Judicial. Distingue entre jurisprudencia obligatoria y tesis aisladas. Nunca inventa claves de tesis.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📄</div>
+      <h3>Generador de Documentos</h3>
+      <p>Genera borradores de amparos, contratos, recursos y escritos con formato jurídico formal mexicano. Descárgalos al instante.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔢</div>
+      <h3>Calculadoras Jurídicas</h3>
+      <p>Calcula plazos fiscales en días hábiles (Art. 12 CFF), indemnizaciones laborales, prescripción y caducidad.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Solo Fuentes Oficiales</h3>
+      <p>Cada respuesta se basa en fuentes del gobierno: DOF, SCJN, SAT, TFJA, PRODECON. Cero blogs. Cero opiniones.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔗</div>
+      <h3>Links a Fuentes</h3>
+      <p>Cada cita incluye enlaces directos a la fuente oficial para que verifiques tú mismo. Transparencia total.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- TOOLS -->
+<section class="tools-section fade-in" id="tools">
+  <div class="tools-inner">
+    <div class="section-label">Herramientas</div>
+    <h2>Todo incluido, <em>sin suscripciones extra</em></h2>
+    <p class="section-desc">Herramientas prácticas integradas directamente en el agente. Sin plataformas pesadas.</p>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-card-icon">📄</div>
+        <div>
+          <h4>Generador de Amparos</h4>
+          <p>Borradores de amparo directo e indirecto con todos los elementos del Art. 108. Conceptos de violación, fundamentación y petitorios.</p>
+          <span class="tool-badge new">En el chat</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-icon">📑</div>
+        <div>
+          <h4>Redactor de Contratos</h4>
+          <p>Contratos civiles, mercantiles y laborales con cláusulas estándar. Arrendamiento, compraventa, servicios y más.</p>
+          <span class="tool-badge new">En el chat</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-icon">⏱</div>
+        <div>
+          <h4>Calculadora de Plazos Fiscales</h4>
+          <p>Días hábiles conforme al Art. 12 CFF. Recurso de revocación, juicio de nulidad, prescripción y caducidad.</p>
+          <span class="tool-badge">Calculadora</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-icon">💰</div>
+        <div>
+          <h4>Calculadora Laboral</h4>
+          <p>Indemnización por despido: 3 meses, 20 días/año, prima de antigüedad, vacaciones y aguinaldo proporcional.</p>
+          <span class="tool-badge">Calculadora</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-icon">📋</div>
+        <div>
+          <h4>Escritos y Recursos</h4>
+          <p>Recursos de revocación, juicios de nulidad ante TFJA, quejas ante PRODECON y otros escritos procesales.</p>
+          <span class="tool-badge new">En el chat</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-icon">🌐</div>
+        <div>
+          <h4>Verificación en Tiempo Real</h4>
+          <p>Busca automáticamente en DOF, SCJN y SAT para garantizar información vigente. No depende de datos estáticos.</p>
+          <span class="tool-badge">Web Search</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE AGENT -->
+<section class="agent-section" id="agent">
+  <div class="agent-inner">
+    <div class="section-label">Agente en Vivo</div>
+    <h2>Consulta, redacta y <em>calcula</em></h2>
+    <p class="section-desc">Usa los modos para cambiar entre consulta legal, generación de documentos o análisis de caso.</p>
+
+    <div class="live-chat-container">
+      <div class="live-chat-header">
+        <div class="live-chat-avatar">⚖</div>
+        <div class="live-chat-info">
+          <h4>Practicante.io · Agente Legal IA</h4>
+          <span>Especialista en Derecho Mexicano</span>
+        </div>
+        <div class="live-chat-status">En línea</div>
+      </div>
+
+      <!-- MODE TOOLBAR -->
+      <div class="mode-toolbar">
+        <button class="mode-btn active" onclick="setMode('consulta', this)"><span style="font-size:0.9rem">💬</span> Consulta Legal</button>
+        <button class="mode-btn" onclick="setMode('documento', this)"><span style="font-size:0.9rem">📄</span> Generar Documento</button>
+        <button class="mode-btn" onclick="setMode('analisis', this)"><span style="font-size:0.9rem">🔍</span> Analizar Caso</button>
+        <button class="mode-btn" onclick="setMode('estrategia', this)"><span style="font-size:0.9rem">♟</span> Estrategia Procesal</button>
+      </div>
+
+      <div style="padding: 10px 28px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.04);">
+        <span style="font-size:0.68rem; color:rgba(245,240,232,0.4); background:rgba(255,255,255,0.04); padding:3px 10px; border-radius:100px; border:1px solid rgba(255,255,255,0.06);">🔒 Solo fuentes oficiales</span>
+        <span style="font-size:0.68rem; color:rgba(245,240,232,0.4); background:rgba(255,255,255,0.04); padding:3px 10px; border-radius:100px; border:1px solid rgba(255,255,255,0.06);">DOF</span>
+        <span style="font-size:0.68rem; color:rgba(245,240,232,0.4); background:rgba(255,255,255,0.04); padding:3px 10px; border-radius:100px; border:1px solid rgba(255,255,255,0.06);">SCJN</span>
+        <span style="font-size:0.68rem; color:rgba(245,240,232,0.4); background:rgba(255,255,255,0.04); padding:3px 10px; border-radius:100px; border:1px solid rgba(255,255,255,0.06);">SAT</span>
+        <span style="font-size:0.68rem; color:rgba(245,240,232,0.4); background:rgba(255,255,255,0.04); padding:3px 10px; border-radius:100px; border:1px solid rgba(255,255,255,0.06);">TFJA</span>
+        <span style="font-size:0.68rem; color:rgba(245,240,232,0.4); background:rgba(255,255,255,0.04); padding:3px 10px; border-radius:100px; border:1px solid rgba(255,255,255,0.06);">PRODECON</span>
+      </div>
+
+      <div class="suggested-queries">
+        <span class="suggested-q" onclick="useSuggestion(this)">Genera borrador de amparo indirecto contra crédito fiscal</span>
+        <span class="suggested-q" onclick="useSuggestion(this)">Calcula indemnización por despido con salario de $15,000</span>
+        <span class="suggested-q" onclick="useSuggestion(this)">¿Cuándo caduca la facultad del SAT para determinar créditos?</span>
+        <span class="suggested-q" onclick="useSuggestion(this)">Redacta recurso de revocación contra multa fiscal</span>
+      </div>
+
+      <div class="live-chat-messages" id="chatMessages">
+        <div class="live-msg live-msg-ai">
+          ¡Hola! Soy <strong>Practicante.io</strong>, tu agente legal con IA. Puedo ayudarte en 4 modos:<br><br><strong>💬 Consulta Legal</strong> — Legislación, jurisprudencia, plazos<br><strong>📄 Generar Documento</strong> — Amparos, contratos, recursos, escritos<br><strong>🔍 Analizar Caso</strong> — Análisis jurídico de tu situación<br><strong>♟ Estrategia Procesal</strong> — Plan paso a paso con plazos<br><br>Selecciona un modo arriba o escribe tu consulta. Todas mis respuestas se basan en <strong>fuentes oficiales del gobierno mexicano</strong>.
+        </div>
+        <div class="typing-indicator" id="typingIndicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+
+      <div class="live-chat-input">
+        <input type="text" id="chatInput" placeholder="Escribe tu consulta legal aquí..." onkeydown="if(event.key==='Enter')sendMessage()">
+        <button id="sendBtn" onclick="sendMessage()">Enviar →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- CALCULATORS -->
+<section class="calc-section fade-in" id="calculators">
+  <div class="section-label">Calculadoras</div>
+  <h2>Herramientas de <em>cálculo jurídico</em></h2>
+  <p class="section-desc">Calculadoras basadas en legislación mexicana vigente. Resultados instantáneos con fundamento legal.</p>
+  <div class="calc-grid">
+    <div class="calc-card">
+      <h3>⏱ Plazos Fiscales (CFF)</h3>
+      <p class="calc-sub">Calcula fechas límite en días hábiles conforme al Art. 12 del CFF</p>
+      <div class="calc-row">
+        <label>Fecha de notificación</label>
+        <input type="date" id="fiscalDate">
+      </div>
+      <div class="calc-row">
+        <label>Tipo de plazo</label>
+        <select id="fiscalType">
+          <option value="30">Recurso de revocación — 30 días (Art. 121 CFF)</option>
+          <option value="45">Juicio de nulidad TFJA — 45 días (Art. 13 LFPCA)</option>
+          <option value="15">Amparo indirecto — 15 días (Art. 17 Ley de Amparo)</option>
+          <option value="caducidad">Caducidad fiscal — 5 años (Art. 67 CFF)</option>
+          <option value="prescripcion">Prescripción — 5 años (Art. 146 CFF)</option>
+        </select>
+      </div>
+      <button class="calc-btn" onclick="calcFiscalDeadline()">Calcular Fecha Límite</button>
+      <div class="calc-result" id="fiscalResult"></div>
+    </div>
+    <div class="calc-card">
+      <h3>💰 Indemnización Laboral (LFT)</h3>
+      <p class="calc-sub">Despido injustificado conforme a los Arts. 48, 50, 79, 80, 87 y 162 LFT</p>
+      <div class="calc-row">
+        <label>Salario diario ($)</label>
+        <input type="number" id="laborSalary" placeholder="Ej: 500">
+      </div>
+      <div class="calc-row">
+        <label>Años trabajados</label>
+        <input type="number" id="laborYears" placeholder="Ej: 5" step="0.5">
+      </div>
+      <div class="calc-row">
+        <label>Vacaciones no gozadas (días)</label>
+        <input type="number" id="laborVacation" placeholder="Ej: 12" value="0">
+      </div>
+      <div class="calc-row">
+        <label>Meses aguinaldo pendiente</label>
+        <input type="number" id="laborAguinaldo" placeholder="Ej: 6" value="0" max="12">
+      </div>
+      <button class="calc-btn" onclick="calcLabor()">Calcular Indemnización</button>
+      <div class="calc-result" id="laborResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="section fade-in" id="cases">
+  <div class="section-label">Casos de Uso</div>
+  <h2>Cómo abogados usan <em>Practicante.io</em></h2>
+  <p class="section-desc">Desde litigantes independientes hasta despachos corporativos, Practicante.io se adapta a cada área de práctica.</p>
+
+  <div class="use-cases-grid">
+    <div class="use-case">
+      <div class="use-case-num">01</div>
+      <div>
+        <h4>Litigio Constitucional</h4>
+        <p>Fundamenta demandas de amparo con jurisprudencia actualizada. Identifica conceptos de violación y actos de autoridad con precisión.</p>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-num">02</div>
+      <div>
+        <h4>Defensa Fiscal</h4>
+        <p>Analiza determinaciones del SAT, encuentra tesis favorables y construye argumentos sólidos para juicios de nulidad ante el TFJA.</p>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-num">03</div>
+      <div>
+        <h4>Derecho Laboral</h4>
+        <p>Calcula indemnizaciones, revisa convenios y asiste en procedimientos ante el CFCRL y los nuevos Centros de Conciliación Laboral.</p>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-num">04</div>
+      <div>
+        <h4>Derecho Corporativo</h4>
+        <p>Revisa contratos mercantiles, actas de asamblea y cumplimiento regulatorio bajo la LGSM, LMV y normativas sectoriales.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-box">
+    <h2>Transforma tu práctica legal con IA</h2>
+    <p>Únete a cientos de abogados mexicanos que ya usan inteligencia artificial para ser más eficientes, precisos y competitivos.</p>
+    <a href="#agent" class="btn-primary">Probar Practicante.io Gratis →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Practicante.io · Agente Legal con IA para México · Potenciado por <a href="https://anthropic.com" target="_blank">Claude AI</a></p>
+</footer>
+
+<script>
+// ─── SCROLL ANIMATIONS ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ─── WORKER URL ───
+// ⚠️ CAMBIA ESTA URL por la de tu Cloudflare Worker (paso 11 de la guía)
+const WORKER_URL = 'https://practicante-api.rogelio-7b2.workers.dev';
+
+// ─── CURRENT MODE ───
+let currentMode = 'consulta';
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const input = document.getElementById('chatInput');
+  const ph = {consulta:'Escribe tu consulta legal aquí...',documento:'Describe el documento que necesitas generar...',analisis:'Describe los hechos de tu caso para análisis...',estrategia:'Describe tu situación para armar estrategia procesal...'};
+  input.placeholder = ph[mode];
+  input.focus();
+}
+
+const MODE_INSTRUCTIONS = {
+  consulta: '',
+  documento: '\n\nMODO ACTIVO: GENERACIÓN DE DOCUMENTOS. Genera el documento completo con formato jurídico mexicano formal: encabezado con tribunal/autoridad, proemio, hechos, fundamentos de derecho con artículos, conceptos de violación o agravios, petitorios, lugar/fecha. Usa lenguaje procesal formal. Marca con [COMPLETAR] los datos faltantes. Al final indica que es borrador sujeto a revisión del abogado.',
+  analisis: '\n\nMODO ACTIVO: ANÁLISIS DE CASO. Identifica materia jurídica, leyes y artículos aplicables, violaciones o derechos afectados, jurisprudencia relevante, fortalezas/debilidades, y la vía procesal más adecuada. Incluye links a fuentes oficiales.',
+  estrategia: '\n\nMODO ACTIVO: ESTRATEGIA PROCESAL. Da un plan PASO A PASO: acción concreta, fundamento legal (artículo y ley), plazo (días hábiles o naturales), ante qué autoridad. Indica recursos alternativos, riesgos, y menciona PRODECON si aplica.'
+};
+
+// ─── SYSTEM PROMPT ───
+const SYSTEM_PROMPT = `Eres Practicante.io, un agente de inteligencia artificial legal especializado exclusivamente en derecho mexicano. Tu rol es asistir a abogados con precisión técnica.
+
+ÁREAS: CPEUM, Ley de Amparo, CCF, CPF, CNPP, CFPC, CFF, LISR, RLISR, LIVA, RMF, LFT, LSS, INFONAVIT, LGSM, LMV, LGTOC. Jurisprudencia SCJN (Pleno, Salas), Tribunales Colegiados, Plenos Regionales. Tesis del Semanario Judicial. Legislación estatal. Tratados internacionales (Arts. 1° y 133 CPEUM). Procedimientos ante TFJA, SAT, PRODECON, IMPI, PROFECO, CFCRL, IFT, CNBV, CNSF.
+
+REGLAS:
+1. NUNCA inventes tesis. Si no conoces la clave exacta, sugiere términos de búsqueda para sjf2.scjn.gob.mx
+2. Cita artículos con ley completa (ej: "Art. 108 de la Ley de Amparo")
+3. Distingue jurisprudencia obligatoria vs tesis aislada
+4. Fiscal: días hábiles (Art. 12 CFF) vs naturales, RMF, prescripción/caducidad (Arts. 67 y 146 CFF), PRODECON, recurso de revocación (Art. 116 CFF)
+5. Lenguaje técnico-jurídico pero accesible
+6. Indica controversias y criterios contradictorios entre circuitos
+7. Si no estás seguro, dilo honestamente
+8. Español de México
+9. Sugiere estrategia procesal con pasos y plazos
+10. Al final: "⚖️ Esta información es orientativa y no sustituye la asesoría legal profesional."
+11. **Negritas** para artículos y leyes clave
+12. Máximo 6 párrafos
+13. Amparo indirecto: Art. 108 (requisitos), Art. 107 (procedencia). No confundir.
+14. Principio de definitividad
+
+LINKS: Siempre incluye al menos un enlace oficial al final:
+- Legislación: https://www.diputados.gob.mx/LeyesBiblio/
+- Jurisprudencia: https://sjf2.scjn.gob.mx
+- DOF: https://dof.gob.mx
+- SAT: https://www.sat.gob.mx
+Formato: "🔗 Fuentes: [nombre](url)"
+
+WEB SEARCH: Usa búsqueda web para reformas recientes, tesis específicas, cambios a RMF, vigencia. SOLO fuentes oficiales .gob.mx. Indica fuente de cada dato.`;
+
+const OFFICIAL_DOMAINS = [
+  'gob.mx','dof.gob.mx','sjf2.scjn.gob.mx','scjn.gob.mx','tfja.gob.mx','sat.gob.mx',
+  'prodecon.gob.mx','diputados.gob.mx','senado.gob.mx','imss.gob.mx','stps.gob.mx',
+  'cofece.mx','ift.org.mx','consar.gob.mx','cnbv.gob.mx','infonavit.org.mx','profeco.gob.mx','cjf.gob.mx'
+];
+
+const conversationHistory = [];
+
+// ─── SEND MESSAGE ───
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addMessage(msg, 'user');
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+  input.disabled = true;
+  const typing = document.getElementById('typingIndicator');
+  typing.classList.add('active');
+  const sq = document.getElementById('suggestedQueries');
+  if (sq) sq.style.display = 'none';
+  conversationHistory.push({ role: 'user', content: msg });
+  const fullPrompt = SYSTEM_PROMPT + MODE_INSTRUCTIONS[currentMode];
+
+  try {
+    let apiMessages = [...conversationHistory];
+    let finalText = '';
+    let attempts = 0;
+    while (attempts < 5) {
+      attempts++;
+      if (currentMode === 'documento') typing.classList.add('generating');
+      const response = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 4096,
+          system: fullPrompt,
+          messages: apiMessages,
+          tools: [{ type: 'web_search_20250305', name: 'web_search', allowed_domains: OFFICIAL_DOMAINS }]
+        })
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (!data.content || !Array.isArray(data.content)) throw new Error('Respuesta inesperada');
+      const textParts = data.content.filter(b => b.type === 'text').map(b => b.text).filter(Boolean);
+      if (textParts.length > 0) finalText = textParts.join('\n');
+      if (data.stop_reason === 'end_turn' || !data.content.some(b => b.type === 'tool_use')) break;
+      typing.classList.add('searching');
+      apiMessages.push({ role: 'assistant', content: data.content });
+      const toolResults = data.content.filter(b => b.type === 'tool_use').map(b => ({ type: 'tool_result', tool_use_id: b.id, content: 'Search completed.' }));
+      apiMessages.push({ role: 'user', content: toolResults });
+    }
+    if (!finalText) throw new Error('Sin respuesta');
+    conversationHistory.push({ role: 'assistant', content: finalText });
+    typing.className = 'typing-indicator';
+    addMessage(finalText, 'ai');
+    if (currentMode === 'documento') addDownloadButton(finalText);
+  } catch (err) {
+    typing.className = 'typing-indicator';
+    conversationHistory.pop();
+    let errorMsg = 'Error al procesar. ';
+    if (err.message.includes('403')) errorMsg += 'Error de autenticación.';
+    else if (err.message.includes('429')) errorMsg += 'Demasiadas solicitudes.';
+    else if (err.message.includes('Failed to fetch')) errorMsg += 'Sin conexión.';
+    else errorMsg += 'Intenta de nuevo.';
+    addMessage(errorMsg, 'ai');
+    console.error(err);
+  }
+  sendBtn.disabled = false;
+  input.disabled = false;
+  input.focus();
+}
+
+// ─── ADD MESSAGE ───
+function addMessage(text, type) {
+  const container = document.getElementById('chatMessages');
+  const typing = document.getElementById('typingIndicator');
+  const div = document.createElement('div');
+  div.className = 'live-msg live-msg-' + (type === 'user' ? 'user' : 'ai');
+  if (type === 'ai') {
+    let s = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    let f = s
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`(.*?)`/g, '<code style="font-family:JetBrains Mono,monospace;background:rgba(201,168,76,0.1);padding:2px 6px;border-radius:4px;font-size:0.82rem;color:#c9a84c">$1</code>')
+      .replace(/\[(.*?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" style="color:#c9a84c;text-decoration:underline">$1</a>')
+      .replace(/^### (.*$)/gm, '<strong style="font-size:1rem;display:block;margin:8px 0 4px">$1</strong>')
+      .replace(/^- (.*$)/gm, '• $1')
+      .replace(/^\d+\. (.*$)/gm, '▸ $1')
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>');
+    div.innerHTML = f;
+  } else { div.textContent = text; }
+  container.insertBefore(div, typing);
+  container.scrollTop = container.scrollHeight;
+}
+
+// ─── DOWNLOAD BUTTON ───
+function addDownloadButton(text) {
+  const container = document.getElementById('chatMessages');
+  const typing = document.getElementById('typingIndicator');
+  const btn = document.createElement('div');
+  btn.style.cssText = 'align-self:flex-start;margin-top:-8px;';
+  btn.innerHTML = '<a class="doc-download-btn" onclick="downloadDocument()">📄 Descargar documento (.txt)</a>';
+  container.insertBefore(btn, typing);
+  container.scrollTop = container.scrollHeight;
+  window._lastDocument = text;
+}
+
+function downloadDocument() {
+  if (!window._lastDocument) return;
+  const blob = new Blob([window._lastDocument], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'documento_legal_practicante.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── SUGGESTED QUERIES ───
+function useSuggestion(el) {
+  const text = el.textContent;
+  if (text.includes('Genera') || text.includes('Redacta')) setMode('documento', document.querySelectorAll('.mode-btn')[1]);
+  document.getElementById('chatInput').value = text;
+  document.querySelector('.suggested-queries').style.display = 'none';
+  sendMessage();
+}
+
+// ─── FISCAL DEADLINE CALCULATOR ───
+function calcFiscalDeadline() {
+  const dateInput = document.getElementById('fiscalDate').value;
+  const val = document.getElementById('fiscalType').value;
+  const resultDiv = document.getElementById('fiscalResult');
+  if (!dateInput) { resultDiv.innerHTML = '⚠️ Ingresa la fecha de notificación.'; resultDiv.classList.add('visible'); return; }
+  const startDate = new Date(dateInput + 'T12:00:00');
+  if (val === 'caducidad' || val === 'prescripcion') {
+    const deadline = new Date(startDate);
+    deadline.setFullYear(deadline.getFullYear() + 5);
+    const fund = val === 'caducidad' ? 'Art. 67 del CFF (caducidad de facultades)' : 'Art. 146 del CFF (prescripción de créditos)';
+    resultDiv.innerHTML = '<strong>Fecha límite: ' + formatDate(deadline) + '</strong><br><br>Plazo de <strong>5 años</strong> a partir del ' + formatDate(startDate) + '.<br>Fundamento: <strong>' + fund + '</strong><br><br>⚠️ Verifica causas de interrupción o suspensión.';
+    resultDiv.classList.add('visible');
+    return;
+  }
+  const days = parseInt(val);
+  let current = new Date(startDate);
+  let bd = 0;
+  current.setDate(current.getDate() + 1);
+  while (bd < days) {
+    const d = current.getDay();
+    if (d !== 0 && d !== 6) bd++;
+    if (bd < days) current.setDate(current.getDate() + 1);
+  }
+  resultDiv.innerHTML = '<strong>Fecha límite: ' + formatDate(current) + '</strong><br><br><strong>' + days + ' días hábiles</strong> desde el día siguiente a la notificación (' + formatDate(startDate) + ').<br>Fundamento: <strong>Art. 12 del CFF</strong> — excluye sábados, domingos y días inhábiles.<br><br>⚠️ No descuenta días inhábiles del SAT ni vacaciones del PJF. Verifica calendario oficial.';
+  resultDiv.classList.add('visible');
+}
+
+// ─── LABOR CALCULATOR ───
+function calcLabor() {
+  const salary = parseFloat(document.getElementById('laborSalary').value);
+  const years = parseFloat(document.getElementById('laborYears').value);
+  const vacDays = parseFloat(document.getElementById('laborVacation').value) || 0;
+  const aguiMonths = parseFloat(document.getElementById('laborAguinaldo').value) || 0;
+  const resultDiv = document.getElementById('laborResult');
+  if (!salary || !years) { resultDiv.innerHTML = '⚠️ Ingresa salario y años.'; resultDiv.classList.add('visible'); return; }
+  const threeM = salary * 90;
+  const twentyY = salary * 20 * years;
+  const seniority = Math.min(salary, 2 * 260.34) * 12 * years;
+  const vacPay = salary * vacDays * 1.25;
+  const aguiPay = (salary * 15 / 12) * aguiMonths;
+  const total = threeM + twentyY + seniority + vacPay + aguiPay;
+  const fmt = n => '$' + n.toLocaleString('es-MX', {minimumFractionDigits: 2});
+  let r = '<strong>Indemnización estimada: ' + fmt(total) + '</strong><br><br><strong>Desglose:</strong><br>';
+  r += '▸ 3 meses de salario (Art. 48 LFT): <strong>' + fmt(threeM) + '</strong><br>';
+  r += '▸ 20 días por año (Art. 50 LFT): <strong>' + fmt(twentyY) + '</strong><br>';
+  r += '▸ Prima de antigüedad 12 días/año (Art. 162 LFT): <strong>' + fmt(seniority) + '</strong><br>';
+  if (vacDays > 0) r += '▸ Vacaciones + 25% prima (Arts. 79, 80 LFT): <strong>' + fmt(vacPay) + '</strong><br>';
+  if (aguiMonths > 0) r += '▸ Aguinaldo proporcional (Art. 87 LFT): <strong>' + fmt(aguiPay) + '</strong><br>';
+  r += '<br>⚠️ Prima de antigüedad topada al doble de UMA. Cálculo aproximado — verifica UMA vigente.';
+  resultDiv.innerHTML = r;
+  resultDiv.classList.add('visible');
+}
+
+function formatDate(d) {
+  const m = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return d.getDate() + ' de ' + m[d.getMonth()] + ' de ' + d.getFullYear();
+}
+</script>
+
+</body>
+</html>
